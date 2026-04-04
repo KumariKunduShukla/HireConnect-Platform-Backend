@@ -1,0 +1,9 @@
+spring:
+  security:
+    oauth2:
+      client: 
+        registration:
+          github:
+            client-id: Ov23liZiCXZUBKQf1mh5
+            client-secret: 1979175483875638518e067807a0e588e84f6d6f
+            scope: user:email
