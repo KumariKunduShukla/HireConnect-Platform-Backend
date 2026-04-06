@@ -30,6 +30,7 @@ public class SecurityConfig {
                 .requestMatchers("/auth/**").permitAll()   
                 .requestMatchers("/profile/**").permitAll() // TEMPORARY: Changed to permitAll to fix your 401 error
                 .requestMatchers("/jobs/**").permitAll()
+                .requestMatchers("/applications/**").permitAll()
                 .anyRequest().authenticated()
             )
             .oauth2Login(oauth -> oauth
