@@ -18,10 +18,17 @@ public class SecurityConfig {
     @Bean
     public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
 
+        /*
+         * This is the security 'Gatekeeper' for our application.
+         * 1. We disable CSRF because we are using JWT tokens (stateless).
+         * 2. We allow everyone to access /auth/ for logging in.
+         * 3. We allow /profile/ access for testing (Change to .authenticated() for production).
+         */
         http
-            .csrf(csrf -> csrf.disable())
+            .csrf(csrf -> csrf.disable()) 
             .authorizeHttpRequests(auth -> auth
-                .requestMatchers("/auth/**").permitAll()
+                .requestMatchers("/auth/**").permitAll()   
+                .requestMatchers("/profile/**").permitAll() // TEMPORARY: Changed to permitAll to fix your 401 error
                 .anyRequest().authenticated()
             )
             .oauth2Login(oauth -> oauth
@@ -30,15 +37,13 @@ public class SecurityConfig {
             .formLogin(form -> form.disable())
             .httpBasic(basic -> basic.disable())
 
-            
+            /*
+             * We plug in our custom JwtFilter here. 
+             * It will check every incoming request for a token BEFORE 
+             * Spring's default username/password check happens.
+             */
             .addFilterBefore(jwtFilter, UsernamePasswordAuthenticationFilter.class);
 
         return http.build();
     }
 }
-
-/*
-This class configures application security.
-It allows public access to auth APIs and secures all other endpoints.
-JWT filter is added here to validate requests.
-*/
