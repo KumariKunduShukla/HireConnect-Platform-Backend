@@ -33,6 +33,7 @@ public class SecurityConfig {
                 .requestMatchers("/applications/**").permitAll()
                 .requestMatchers("/interviews/**").permitAll()
                 .requestMatchers("/notifications/**").permitAll()
+                .requestMatchers("/subscriptions/**").permitAll()
                 .anyRequest().authenticated()
             )
             .oauth2Login(oauth -> oauth
