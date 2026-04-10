@@ -15,9 +15,8 @@ public class JobServiceImpl implements JobService {
 
     /* Logic: Set status to 'Active' whenever a recruiter adds a new job. */
     @Override
-    public void addJob(Job job) {
-        job.setStatus("Active");
-        jobRepo.save(job);
+    public Job addJob(Job job) {
+        return jobRepo.save(job);
     }
 
     @Override

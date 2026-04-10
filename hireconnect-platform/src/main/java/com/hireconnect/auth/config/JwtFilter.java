@@ -30,13 +30,12 @@ public class JwtFilter extends OncePerRequestFilter {
                                    FilterChain filterChain)
             throws ServletException, IOException {
 
-        String path = request.getRequestURI();
-        
-        if (path.startsWith("/auth") || path.startsWith("/oauth2")) {
-            filterChain.doFilter(request, response);
-            return;
-        }
-
+    	String path = request.getRequestURI();
+    	if (path.contains("/auth/")) {
+    	    filterChain.doFilter(request, response);
+    	    return;
+    	}
+    	
         String header = request.getHeader("Authorization");
 
         // If no token than donot block, just continue

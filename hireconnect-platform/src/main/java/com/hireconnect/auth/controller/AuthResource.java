@@ -13,6 +13,11 @@ import com.hireconnect.auth.repository.UserRepository;
 import com.hireconnect.auth.service.AuthService;
 import com.hireconnect.auth.util.JwtUtil;
 
+import java.io.IOException;
+import java.net.URLEncoder;
+
+import jakarta.servlet.http.HttpServletResponse;
+
 @RestController
 @RequestMapping("/auth")
 public class AuthResource {
@@ -28,14 +33,17 @@ public class AuthResource {
     }
 
     @PostMapping("/register")
-    public ResponseEntity<User> register(@RequestBody User user) {
-        return ResponseEntity.ok(service.register(user));
+    public ResponseEntity<LoginResponse> register(@RequestBody User user) {
+        User saved = service.register(user);
+        String token = jwtUtil.generateToken(saved.getEmail());
+        return ResponseEntity.ok(LoginResponse.of(token, saved));
     }
 
     @PostMapping("/login")
     public ResponseEntity<LoginResponse> login(@RequestBody LoginRequest request) {
         String token = service.login(request.getEmail(), request.getPassword());
-        return ResponseEntity.ok(new LoginResponse(token));
+        User user = repo.findByEmail(request.getEmail()).orElseThrow();
+        return ResponseEntity.ok(LoginResponse.of(token, user));
     }
 
     @PostMapping("/logout")
@@ -67,7 +75,7 @@ public class AuthResource {
 
     //  ADD THIS METHOD HERE (GITHUB LOGIN)
     @GetMapping("/github-success")
-    public ResponseEntity<LoginResponse> githubLoginSuccess(Authentication authentication) {
+    public void githubLoginSuccess(Authentication authentication, HttpServletResponse response) throws IOException {
 
         String email = authentication.getName();
 
@@ -85,9 +93,13 @@ public class AuthResource {
             repo.save(user);
         }
 
+        // Generate JWT
         String token = jwtUtil.generateToken(email);
 
-        return ResponseEntity.ok(new LoginResponse(token));
+        //  REDIRECT TO FRONTEND WITH TOKEN
+        response.sendRedirect("http://localhost:3000/oauth-success?token=" + token 
+        		  + "&userId=" + user.getId() + "&name=" + URLEncoder.encode(user.getName(), "UTF-8")
+        		  + "&email=" + URLEncoder.encode(user.getEmail(), "UTF-8") + "&role=" + user.getRole());
     }
 }
 

@@ -10,22 +10,29 @@ import java.util.List;
 @RestController
 @RequestMapping("/jobs")
 public class JobResource {
-    @Autowired private JobService jobService;
 
-    @PostMapping("/add")
-    public ResponseEntity<String> addJob(@RequestBody Job job) {
-        jobService.addJob(job);
-        return ResponseEntity.ok("Job Added");
-    }
+    @Autowired 
+    private JobService jobService;
 
-    @GetMapping("/all")
+    @GetMapping
     public ResponseEntity<List<Job>> getAllJobs() {
         return ResponseEntity.ok(jobService.getAllJobs());
     }
 
-    @GetMapping("/id/{id}")
+    @GetMapping("/{id}")
     public ResponseEntity<Job> getJobById(@PathVariable int id) {
-        return jobService.getJobById(id).map(ResponseEntity::ok).orElse(ResponseEntity.notFound().build());
+        return jobService.getJobById(id)
+                .map(ResponseEntity::ok)
+                .orElse(ResponseEntity.notFound().build());
+    }
+
+    @GetMapping("/search")
+    public ResponseEntity<List<Job>> searchJobs(
+            @RequestParam(required = false) String title,
+            @RequestParam(required = false) String location,
+            @RequestParam(required = false) Double minSal,
+            @RequestParam(required = false) Double maxSal) {
+        return ResponseEntity.ok(jobService.getAllJobs());
     }
 
     @GetMapping("/category/{cat}")
@@ -33,17 +40,18 @@ public class JobResource {
         return ResponseEntity.ok(jobService.getJobsByCategory(cat));
     }
 
-    @GetMapping("/location/{loc}")
-    public ResponseEntity<List<Job>> getByLocation(@PathVariable String loc) {
-        return ResponseEntity.ok(jobService.getJobsByLocation(loc));
+    @PostMapping
+    public ResponseEntity<Job> addJob(@RequestBody Job job) {
+        return ResponseEntity.ok(jobService.addJob(job));
     }
-
-    @PutMapping("/update")
-    public ResponseEntity<Job> updateJob(@RequestBody Job job) {
+    
+    @PutMapping("/{id}")
+    public ResponseEntity<Job> updateJob(@PathVariable int id, @RequestBody Job job) {
+    	job.setJobId(id);
         return ResponseEntity.ok(jobService.updateJob(job));
     }
 
-    @DeleteMapping("/delete/{id}")
+    @DeleteMapping("/{id}")
     public ResponseEntity<String> deleteJob(@PathVariable int id) {
         jobService.deleteJob(id);
         return ResponseEntity.ok("Deleted");

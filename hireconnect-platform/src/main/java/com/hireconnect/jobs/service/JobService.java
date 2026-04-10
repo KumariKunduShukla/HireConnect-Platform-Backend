@@ -6,7 +6,7 @@ import java.util.Optional;
 
 public interface JobService {
 	
-    void addJob(Job job);
+	Job addJob(Job job);
     List<Job> getAllJobs();
     Optional<Job> getJobById(int id);
     Job updateJob(Job job);
